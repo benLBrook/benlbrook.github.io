@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ben Brook</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #080808;
+      --bg-surface: #0f0f0f;
+      --bg-raised:  #161616;
+      --border:     #222222;
+      --border-dim: #1a1a1a;
+      --text:       #d8d8d8;
+      --text-dim:   #666666;
+      --text-muted: #3a3a3a;
+      --yellow:     #d4aa35;
+      --yellow-dim: #7a6018;
+      --yellow-faint: rgba(212, 170, 53, 0.07);
+      --mono: "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ─── yellow rule at the very top ─── */
+    body::before {
+      content: "";
+      display: block;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--yellow);
+      z-index: 100;
+    }
+
+    /* ─── subtle diagonal yellow-line background texture ─── */
+    .texture {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 28px,
+        rgba(212, 170, 53, 0.035) 28px,
+        rgba(212, 170, 53, 0.035) 29px
+      );
+    }
+
+    /* ─── header ─── */
+    header {
+      position: sticky;
+      top: 2px;
+      z-index: 50;
+      background: rgba(8, 8, 8, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--yellow);
+    }
+
+    nav {
+      display: flex;
+      gap: 28px;
+    }
+
+    nav a {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.15s;
+    }
+
+    nav a:hover { color: var(--yellow); }
+
+    /* ─── layout ─── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ─── yellow rule component ─── */
+    .y-rule {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--yellow) 0%, var(--yellow-dim) 40%, transparent 100%);
+    }
+
+    .y-rule-center {
+      background: linear-gradient(90deg, transparent 0%, var(--yellow-dim) 20%, var(--yellow) 50%, var(--yellow-dim) 80%, transparent 100%);
+    }
+
+    /* ─── hero ─── */
+    .hero {
+      padding: 80px 0 72px;
+    }
+
+    .hero-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: var(--mono);
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.9em;
+      background: var(--yellow);
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: blink 1.1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    .hero-subtitle {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 32px;
+    }
+
+    .hero-bio {
+      max-width: 520px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 40px;
+    }
+
+    /* decorative yellow line cluster in hero */
+    .hero-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 40px;
+    }
+
+    .hero-lines span {
+      display: block;
+      height: 1px;
+      background: var(--yellow);
+    }
+
+    .hero-lines span:nth-child(1) { width: 160px; opacity: 0.9; }
+    .hero-lines span:nth-child(2) { width: 90px;  opacity: 0.5; }
+    .hero-lines span:nth-child(3) { width: 40px;  opacity: 0.25; }
+
+    /* ─── links row ─── */
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .link-chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      letter-spacing: 0.06em;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .link-chip:hover {
+      color: var(--yellow);
+      border-color: var(--yellow-dim);
+    }
+
+    /* ─── section ─── */
+    section {
+      padding: 64px 0;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      white-space: nowrap;
+    }
+
+    .section-rule {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--yellow-dim) 0%, var(--border-dim) 60%, transparent 100%);
+    }
+
+    /* ─── about ─── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    @media (max-width: 600px) {
+      .about-grid { grid-template-columns: 1fr; }
+    }
+
+    .about-block h3 {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    .about-block p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── projects ─── */
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .project-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border-dim);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s;
+      position: relative;
+    }
+
+    .project-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: var(--yellow);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .project-item:hover::before { opacity: 1; }
+
+    .project-item:hover .project-title { color: var(--yellow); }
+
+    .project-title {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 6px;
+      transition: color 0.15s;
+    }
+
+    .project-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.65;
+    }
+
+    .project-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    /* ─── writing ─── */
+    #writing {
+      padding: 64px 0 80px;
+    }
+
+    .writing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .writing-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border-dim);
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+    }
+
+    .writing-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: var(--yellow);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .writing-item:hover::before { opacity: 1; }
+    .writing-item:hover .writing-title { color: var(--yellow); }
+
+    .writing-title {
+      font-size: 16px;
+      color: var(--text);
+      transition: color 0.15s;
+      line-height: 1.5;
+    }
+
+    .writing-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    /* ─── contact ─── */
+    .contact-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-block::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--yellow) 0%, var(--yellow-dim) 60%, transparent 100%);
+    }
+
+    .contact-block h3 {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .contact-block p {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+      max-width: 400px;
+      line-height: 1.7;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .contact-link {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--yellow);
+      text-decoration: none;
+      padding: 8px 16px;
+      border: 1px solid var(--yellow-dim);
+      letter-spacing: 0.06em;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .contact-link:hover {
+      background: var(--yellow-faint);
+    }
+
+    /* ─── footer ─── */
+    footer {
+      border-top: 1px solid var(--border-dim);
+      padding: 40px 0;
+    }
+
+    .footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .footer-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--yellow-dim) 30%, var(--yellow-dim) 70%, transparent 100%);
+      margin-bottom: 32px;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .footer-year {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body class="texture">
+
+  <header>
+    <div class="header-inner">
+      <a class="logo" href="#">BEN<span>/</span>BROOK</a>
+      <nav>
+        <a href="#writing">Writing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- ─── HERO ─── -->
+      <div class="hero">
+        <p class="hero-label">// personal site</p>
+        <h1>BenL Brook<span class="cursor"></span></h1>
+
+        <div class="hero-lines">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <p class="hero-bio">things on my mind</p>
+
+        <div class="links-row">
+          <a class="link-chip" href="https://github.com/benlbrook" target="_blank" rel="noopener">github</a>
+        </div>
+      </div>
+
+      <!-- ─── WRITING ─── -->
+      <section id="writing">
+        <div class="section-header">
+          <span class="section-label">Writing</span>
+          <span class="section-rule"></span>
+        </div>
+
+        <div class="writing-list">
+          <a class="writing-item" href="#">
+            <span class="writing-title">Post title goes here — something you wrote about</span>
+            <span class="writing-date">2025-03</span>
+          </a>
+          <a class="writing-item" href="#">
+            <span class="writing-title">Another post — systems, tools, or whatever interests you</span>
+            <span class="writing-date">2024-11</span>
+          </a>
+          <a class="writing-item" href="#">
+            <span class="writing-title">A third piece — keep it interesting</span>
+            <span class="writing-date">2024-07</span>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-rule"></div>
+      <div class="footer-row">
+        <span class="footer-name">BEN BROOK</span>
+        <span class="footer-year">2026</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
