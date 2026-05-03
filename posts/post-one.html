@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post Title — BenL Brook</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #080808;
+      --bg-surface: #0f0f0f;
+      --border:     #222222;
+      --border-dim: #1a1a1a;
+      --text:       #d8d8d8;
+      --text-dim:   #666666;
+      --text-muted: #3a3a3a;
+      --yellow:     #d4aa35;
+      --yellow-dim: #7a6018;
+      --mono: "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      min-height: 100vh;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 28px,
+        rgba(212, 170, 53, 0.035) 28px,
+        rgba(212, 170, 53, 0.035) 29px
+      );
+    }
+
+    body::before {
+      content: "";
+      display: block;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--yellow);
+      z-index: 100;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 32px 0 0;
+    }
+
+    .back {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      transition: color 0.15s;
+    }
+
+    .back:hover { color: var(--yellow); }
+
+    .post-header {
+      padding: 48px 0 40px;
+      border-bottom: 1px solid var(--border-dim);
+      margin-bottom: 48px;
+    }
+
+    .post-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--yellow);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: var(--mono);
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .hero-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 24px;
+    }
+
+    .hero-lines span {
+      display: block;
+      height: 1px;
+      background: var(--yellow);
+    }
+
+    .hero-lines span:nth-child(1) { width: 120px; opacity: 0.9; }
+    .hero-lines span:nth-child(2) { width: 70px;  opacity: 0.5; }
+    .hero-lines span:nth-child(3) { width: 30px;  opacity: 0.25; }
+
+    .post-body {
+      padding-bottom: 96px;
+    }
+
+    .post-body p {
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .post-body h2 {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text);
+      margin: 40px 0 16px;
+      padding-left: 12px;
+      border-left: 2px solid var(--yellow);
+    }
+
+    .post-body h3 {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 32px 0 12px;
+    }
+
+    .post-body a {
+      color: var(--yellow);
+      text-decoration: none;
+      border-bottom: 1px solid var(--yellow-dim);
+      transition: border-color 0.15s;
+    }
+
+    .post-body a:hover { border-color: var(--yellow); }
+
+    .post-body blockquote {
+      border-left: 2px solid var(--yellow-dim);
+      padding-left: 20px;
+      margin: 24px 0;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    .post-body code {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      color: var(--text);
+    }
+
+    .post-body pre {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--yellow-dim);
+      padding: 20px;
+      overflow-x: auto;
+      margin: 24px 0;
+    }
+
+    .post-body pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-dim);
+      padding: 32px 0 40px;
+    }
+
+    .footer-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--yellow-dim) 30%, var(--yellow-dim) 70%, transparent 100%);
+      margin-bottom: 24px;
+    }
+
+    .footer-back {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      transition: color 0.15s;
+    }
+
+    .footer-back:hover { color: var(--yellow); }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <a class="back" href="../index.html">← benlbrook</a>
+    </header>
+
+    <div class="post-header">
+      <p class="post-date">2025-03</p>
+      <h1>Post title goes here</h1>
+      <div class="hero-lines">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="post-body">
+      <p>
+        Write your post here. This is where your thoughts go.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-rule"></div>
+      <a class="footer-back" href="../index.html">← back to index</a>
+    </div>
+  </footer>
+
+</body>
+</html>
