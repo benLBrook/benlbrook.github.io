@@ -4,7 +4,7 @@
 cd "$(dirname "$0")" || exit 1
 clang --target=wasm32 -Os -msimd128 -mbulk-memory -ffreestanding -fno-builtin -ffast-math \
   -fvisibility=hidden -c menagerie.c -o menagerie.o &&
-python3 link.py menagerie.o menagerie.wasm 81 && rm menagerie.o &&
+python3 link.py menagerie.o menagerie.wasm 95 && rm menagerie.o &&
 python3 - <<'PY'
 import base64, re
 code = base64.b64encode(open('menagerie.wasm', 'rb').read()).decode()

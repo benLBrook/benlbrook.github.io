@@ -87,7 +87,7 @@ void main() {
   float r = .53 * pitch * sqrt(v.r), s = .43 * pitch * v.b;
   float disc = step(.012, v.r) * smoothstep(r + .6, r - .6, length(q));     // Lenia: round, any size
   float tile = step(.02, v.b) * smoothstep(s + .5, s - .5, max(q.x, q.y));  // Life: square, on or off
-  float a = max(disc, tile);
+  float a = max(disc, tile) * v.a;                                          // further back in the fog is paler
   vec3 ink = p.y < line ? mix(INK, RED, v.g) : mix(FOG, LIT, v.g);          // ink on fog, fog on ink
   gl_FragColor = vec4(ink * a, a);
 }`));
@@ -119,9 +119,11 @@ const resize = () => {
     gl.uniform2f(uSize, GW, GH); gl.uniform1f(uPitch, pitch * dpr); gl.uniform1f(uHigh, canvas.height);
     document.documentElement.style.setProperty('--cell', pitch + 'px');
   }
-  const box = e => { const r = e.getBoundingClientRect(); return { x0: r.left, x1: r.right, y0: r.top + scrollY, y1: r.bottom + scrollY }; };
+  const box = e => {
+    const r = e.getBoundingClientRect(), large = parseFloat(getComputedStyle(e).fontSize) > 36;
+    return { x0: r.left, x1: r.right, y0: r.top + scrollY, y1: r.bottom + scrollY, clear: large ? LARGE : SMALL };
+  };
   places.reefs = [...document.querySelectorAll('.reef')].map(box);
-  places.captions = [...document.querySelectorAll('.tank :is(b, small)')].map(box);
   places.pen = box($('.tanks'));
   places.berths = [...document.querySelectorAll('.tank i')].map(box);
   places.line = box($('main')).y0;
@@ -129,11 +131,13 @@ const resize = () => {
 };
 const places = {};                                            // in document pixels, measured on resize
 
-// Words are reefs. Creatures steer round them, and fade where they cannot.
+// Nothing on the page is a wall. Creatures swim on behind the words, deeper in the fog, where
+// they are paler: how clearly they are seen there depends on the size of the letters.
+const LARGE = .5, SMALL = .2, SHORE = 10;
 const survey = () => {
   if (seen === scrollY) return false;
   seen = scrollY;
-  const cells = r => ({ x0: r.x0 / pitch, x1: r.x1 / pitch, y0: (r.y0 - seen) / pitch, y1: (r.y1 - seen) / pitch });
+  const cells = r => ({ clear: r.clear, x0: r.x0 / pitch, x1: r.x1 / pitch, y0: (r.y0 - seen) / pitch, y1: (r.y1 - seen) / pitch });
   const near = r => r.y1 > -20 && r.y0 < GH + 20;
   const words = places.reefs.map(cells).filter(near);
   waterline = places.line - seen;
@@ -142,11 +146,11 @@ const survey = () => {
   pen = cells(places.pen);
   reefs = [...words, pen].filter(near);
   veil = F.subarray(E.veil() >> 2, (E.veil() >> 2) + GW * GH).fill(1);
-  for (const r of [...words, ...places.captions.map(cells)])
-    for (let y = max(0, floor(r.y0 - 4)); y < min(GH, r.y1 + 4); y++)
-      for (let x = max(0, floor(r.x0 - 4)); x < min(GW, r.x1 + 4); x++) {
-        const k = y * GW + x;
-        veil[k] = min(veil[k], clamp(.08 + away(r, x, y) / 4, 0, 1));
+  for (const r of reefs)
+    for (let y = max(0, floor(r.y0 - SHORE)); y < min(GH, r.y1 + SHORE); y++)
+      for (let x = max(0, floor(r.x0 - SHORE)); x < min(GW, r.x1 + SHORE); x++) {
+        const k = y * GW + x, out = min(1, away(r, x, y) / SHORE);
+        veil[k] = min(veil[k], r.clear + (1 - r.clear) * out * out * (3 - 2 * out));
       }
   places.berths.map(cells).forEach((r, i) => {
     const c = kept[i];
@@ -194,11 +198,6 @@ const steer = c => {
     F[p + FX] += x * k; F[p + FY] += y * k;
     dx = -sin(a); dy = cos(a);
   } else {
-    for (const r of reefs) {
-      const ahead = way(r, c.x + c.hx * 22, c.y + c.hy * 22, s.reach), here = way(r, c.x, c.y, s.reach);
-      dx += 3 * (ahead[0] + here[0]); dy += 3 * (ahead[1] + here[1]);
-      F[p + FX] += .6 * here[0]; F[p + FY] += .6 * here[1];                                   // a current runs off the words
-    }
     if (hand.until > time) {
       const x = hand.x / pitch - c.x, y = hand.y / pitch - c.y, d = hypot(x, y);
       if (d < 85) d > 20 ? pull(x, y, 1.7) : pull(-y, x, 1.7);                                // curious, then circling
@@ -275,7 +274,7 @@ const tend = p => {
   const l = hypot(p.hx, p.hy) || 1, age = time - p.born;
   p.x += .22 * p.hx / l; p.y += .22 * p.hy / l;
   if (p.x < 22) p.hx = 1; if (p.x > GW - 22) p.hx = -1; if (p.y < 22) p.hy = 1; if (p.y > GH - 22) p.hy = -1;
-  for (const r of reefs) { const [i, j] = way(r, p.x, p.y, 12); p.x += .25 * i; p.y += .25 * j; }
+  for (const r of reefs) { const [i, j] = way(r, p.x, p.y, 12); p.x += .25 * i; p.y += .25 * j; }   // out to where its sum can be read
   if (age === 80) p.tag.textContent = p.n;
   if (age > 180) isCarmichael(p.n) ? disguise(p) : scatter(p);
 };
@@ -331,7 +330,7 @@ document.querySelectorAll('.tank').forEach((tank, i) => {
   grow(c, -PI / 2); kept.push(c);
   tank.addEventListener('click', () => {
     const n = next.shift(); next.push(n); report(n);
-    const d = release(n, c.x, c.y); if (d) d.leaving = true;
+    const d = release(n, c.x, c.y); if (d) d.from = c;
     settle();
   });
 });
@@ -346,12 +345,8 @@ const moor = c => {
   const p = at[c.id], x = c.x - F[p + CX], y = c.y - F[p + CY];
   I[p + OX] = floor(x); I[p + OY] = floor(y); F[p + FX] = x - floor(x); F[p + FY] = y - floor(y);
 };
-// A free creature drops out of sight among the enclosures, unless it is just leaving one.
-const shown = c => {
-  const open = min(1, away(pen, c.x, c.y) / 14);
-  if (open === 1) c.leaving = false;
-  return c.leaving ? 1 : open;
-};
+// Free creatures pass behind the enclosures too. One that is let out sinks back as it swims away.
+const close = c => c.from ? clamp(1.5 - hypot(c.x - c.from.x, c.y - c.from.y) / 24, 0, 1) : 0;
 
 // ---- visitors ------------------------------------------------------------------------------------
 const say = $('#say'), verdict = $('#verdict');
@@ -423,9 +418,9 @@ const tick = () => {
 };
 const shade = (x, y) => veil[clamp(floor(y), 0, GH - 1) * GW + clamp(floor(x), 0, GW - 1)];
 const label = (tag, x, y, hot, amp) => {
-  const wide = tag.textContent.length * 8 / pitch;
+  const wide = tag.textContent.length * 8 / pitch, open = min(shade(x, y), shade(x + wide / 2, y + 1), shade(x + wide, y + 2));
   tag.style.transform = `translate(${(x * pitch).toFixed(1)}px, ${(y * pitch).toFixed(1)}px)`;
-  tag.style.opacity = amp * min(shade(x, y), shade(x + wide / 2, y + 1), shade(x + wide, y + 2));       // never over words
+  tag.style.opacity = amp * clamp(2.5 * open - 1.5, 0, 1);    // never over words
   tag.className = (y * pitch > waterline ? 'deep ' : '') + (hot ? 'hot' : '');
 };
 const hang = (tag, x, low, hot, amp) => {                     // a sum is wide: it hangs under the middle, inside the window
@@ -435,13 +430,12 @@ const hang = (tag, x, low, hot, amp) => {                     // a sum is wide: 
 const paint = () => {
   E.wipe();
   for (const c of all) {
-    const amp = c.amp * shown(c);
-    E.draw(c.id, amp, c.heat);
-    if (c.hot) hang(c.tag, c.x, c.y + c.low, true, amp); else label(c.tag, c.x + c.right * .88, c.y + c.low * .88, false, c.pod ? 0 : amp);
+    E.draw(c.id, c.amp, c.heat, close(c));
+    if (c.hot) hang(c.tag, c.x, c.y + c.low, true, c.amp); else label(c.tag, c.x + c.right * .88, c.y + c.low * .88, false, c.pod ? 0 : c.amp);
   }
-  for (const p of pods) hang(p.tag, p.x, max(...p.members.map(c => c.y + c.low)), false, shown(p));
+  for (const p of pods) hang(p.tag, p.x, max(...p.members.map(c => c.y + c.low)), false, 1);
   document.body.style.cursor = hand.until > time && under(hand.x, hand.y, 1) ? 'pointer' : '';
-  for (const c of kept) if (c.near) E.draw(c.id, c.amp, c.heat);
+  for (const c of kept) if (c.near) E.draw(c.id, c.amp, c.heat, 1);
   E.develop();
   gl.uniform1f(uLine, waterline * dpr);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, B.subarray(E.pixels(), E.pixels() + GW * GH * 4));

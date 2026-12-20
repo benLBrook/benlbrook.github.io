@@ -49,12 +49,13 @@ typedef struct {
 #define SIZE     ((int *)(MEM + 0x8c000))                           // lattice width, height
 #define FIELD    ((float *)(MEM + 0x90000))                         // density of the whole lattice
 #define HEAT     ((float *)(MEM + 0x170000))
-#define VEIL     ((float *)(MEM + 0x250000))                        // 1 = open fog, 0 = under text
+#define VEIL     ((float *)(MEM + 0x250000))                        // 1 = open fog, less behind words
 #define LIFE     ((u8 *)(MEM + 0x330000))
 #define LIFE2    ((u8 *)(MEM + 0x370000))
 #define AGE      ((u8 *)(MEM + 0x3b0000))
 #define GLOW     ((u8 *)(MEM + 0x3f0000))
 #define PIXELS   ((u8 *)(MEM + 0x430000))                           // RGBA, uploaded as a texture
+#define CLOSE    ((float *)(MEM + 0x510000))                        // how much of FIELD the veil leaves alone
 
 static inline float absf(float x) { return x < 0 ? -x : x; }
 static inline float maxf(float a, float b) { return a > b ? a : b; }
@@ -235,11 +236,12 @@ EXPORT int generation(int rest) {
 
 EXPORT void wipe(void) {
   const int n = SIZE[0] * SIZE[1];
-  for (int i = 0; i < n; i += 4) { ST(FIELD + i, V(0)); ST(HEAT + i, V(0)); }
+  for (int i = 0; i < n; i += 4) { ST(FIELD + i, V(0)); ST(HEAT + i, V(0)); ST(CLOSE + i, V(0)); }
 }
 
-// Add a creature to the picture. `amp` fades it in and out, `heat` pushes it toward the accent.
-EXPORT void draw(int id, float amp, float heat) {
+// Add a creature to the picture. `amp` fades it in and out, `heat` pushes it toward the accent,
+// and one that is `close` is not dimmed by the veil.
+EXPORT void draw(int id, float amp, float heat, float close) {
   const Creature *a = &CREATURE[id];
   if (!a->alive) return;
   const float *A = CELLS(id);
@@ -252,21 +254,22 @@ EXPORT void draw(int id, float amp, float heat) {
       float r = y && x < W ? A[(y - 1) * W + x] : 0, t = y && x ? A[(y - 1) * W + x - 1] : 0;
       float v = amp * ((1 - a->fy) * ((1 - a->fx) * p + a->fx * q) + a->fy * ((1 - a->fx) * r + a->fx * t));
       int k = Y * GW + X;
-      FIELD[k] += v; HEAT[k] += v * heat;
+      FIELD[k] += v; HEAT[k] += v * heat; CLOSE[k] += v * close;
       if (v > .12f) LIFE[k] = 0;             // creatures graze on Life
     }
   }
 }
 
+// One pixel for each cell: the size of its dot, its heat, its Life, and how clearly it is seen.
 EXPORT void develop(void) {
   const int n = SIZE[0] * SIZE[1];
   for (int k = 0; k < n; k++) {
-    float v = FIELD[k], h = v > 1e-3f ? HEAT[k] / v : 0, e = VEIL[k];
+    float v = FIELD[k], one = v > 1e-3f ? 1 / v : 0, e = VEIL[k];
     int g = LIFE[k] ? 255 : GLOW[k] * 11 >> 4;
     GLOW[k] = g;
-    PIXELS[4 * k] = (int)(minf(v, 1) * e * 255);
-    PIXELS[4 * k + 1] = (int)(minf(h, 1) * 255);
-    PIXELS[4 * k + 2] = (int)(g * e);
-    PIXELS[4 * k + 3] = 255;
+    PIXELS[4 * k] = (int)(minf(v, 1) * 255);
+    PIXELS[4 * k + 1] = (int)(minf(HEAT[k] * one, 1) * 255);
+    PIXELS[4 * k + 2] = g;
+    PIXELS[4 * k + 3] = (int)((e + (1 - e) * minf(CLOSE[k] * one, 1)) * 255);
   }
 }
