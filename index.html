@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beneal Shamsu, software engineer and independent researcher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Beneal Shamsu is a software engineer and independent researcher interested in computer science and mathematics, number theory most of all: prime numbers and Carmichael numbers.">
+<meta name="author" content="Beneal Shamsu">
+<link rel="canonical" href="https://benlbrook.github.io/">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://benlbrook.github.io/">
+<meta property="og:title" content="Beneal Shamsu">
+<meta property="og:description" content="Software engineer and independent researcher. Number theory, primes, and the Carmichael numbers that pass for them.">
+<meta property="og:image" content="https://benlbrook.github.io/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Beneal Shamsu in front of the Golden Gate Bridge in fog, with creatures made of dots swimming past">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4ecfd">
+<link rel="preload" href="stix-two.woff" as="font" type="font/woff" crossorigin>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "name": "Beneal Shamsu", "url": "https://benlbrook.github.io/" },
+    {
+      "@type": "ProfilePage",
+      "url": "https://benlbrook.github.io/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Beneal Shamsu",
+        "url": "https://benlbrook.github.io/",
+        "image": "https://benlbrook.github.io/beneal-shamsu.jpg",
+        "description": "Software engineer and independent researcher in computer science and mathematics.",
+        "jobTitle": "Software Engineer",
+        "worksFor": { "@type": "Organization", "name": "Ford", "sameAs": "https://www.ford.com/" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Illinois Institute of Technology", "sameAs": "https://www.iit.edu/" },
+        "knowsAbout": ["Number theory", "Prime numbers", "Carmichael numbers", "Computer science", "Mathematics", "Software engineering"],
+        "sameAs": ["https://github.com/benLBrook", "https://www.linkedin.com/in/beneal-shamsu/"]
+      }
+    }
+  ]
+}
+</script>
+<style>
+/* Every colour comes from the photograph: the fog, the shirt, the bridge. */
+@font-face { font-family: "STIX Two"; src: url(stix-two.woff) format("woff"); font-weight: 400 700; font-display: swap; }
+:root {
+  color-scheme: light;
+  --fog: #e4ecfd; --haze: #c6d3ec; --ink: #14151e; --slate: #3d4a66; --mist: #aebbd8;
+  --bridge: #b8322a; --bridge-lit: #ff6a55;
+  --gutter: max(5vw, 20px, (100vw - 1400px) / 2);
+  --cell: 5.5px;
+  --prose: "STIX Two", "STIX Two Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --number: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--fog); }
+html.deep { background: var(--ink); }      /* shows only when the page is pulled past its end */
+body { margin: 0; color: var(--ink); font: 1.125rem/1.5 var(--prose); overflow-x: clip; }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+p, dd { text-wrap: pretty; }
+.intro p, #verdict { text-wrap: balance; }
+header, main { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--bridge-lit); outline-offset: 4px; border-radius: 3px; }
+
+/* Layers, back to front: photo, creatures, the cut-out from the photo, words. */
+#field { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none; }
+#tags { position: fixed; inset: 0; z-index: 1; overflow: clip; pointer-events: none; font: 500 .8125rem/1 var(--number); }
+#tags span { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; color: var(--ink); }
+#tags .deep { color: var(--fog); }
+#tags .hot { color: var(--bridge); }
+#tags .deep.hot { color: var(--bridge-lit); }
+
+header { --tall: max(100svh - 56px, 26rem); --side: min(var(--tall), max(62vw, 500px), 1080px);
+  position: relative; min-height: var(--tall); overflow: clip;
+  padding: clamp(28px, 8vh, 88px) var(--gutter); background: linear-gradient(var(--fog) 35%, var(--haze)); }
+.photo, .cutout { position: absolute; bottom: 0; right: max(0px, (100vw - 1720px) / 2); width: var(--side); height: var(--side); }
+.photo { z-index: 0; clip-path: inset(0 1%);
+  -webkit-mask: linear-gradient(90deg, #0000 8%, #000 44% 84%, #0000 98%), linear-gradient(#0000, #000 30%);
+  mask: linear-gradient(90deg, #0000 8%, #000 44% 84%, #0000 98%), linear-gradient(#0000, #000 30%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.cutout { z-index: 2; background: url(beneal-shamsu.jpg) 0 0 / 100% 100%; -webkit-mask: url(matte.png) 0 0 / 100% 100%; mask: url(matte.png) 0 0 / 100% 100%; }
+.intro { position: relative; z-index: 3; width: min(30rem, 46vw); }
+h1 { width: min-content; margin-left: -.035em; font-weight: 500; font-size: clamp(4rem, 8.4vw, 9rem); line-height: .88; letter-spacing: -.035em; }
+.intro p { width: fit-content; margin-top: 1.5em; }
+#say { color: var(--slate); }
+
+main { position: relative; background: var(--ink); color: var(--fog); padding: clamp(56px, 8vw, 112px) var(--gutter) 40px; }
+main > * { position: relative; z-index: 3; }
+.facts { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+.facts > div, .words, form, footer p { justify-self: start; }
+dt, dd, .words, small { color: var(--mist); }
+dd b, dd a { display: block; color: var(--fog); font-weight: 500; font-size: 1.75rem; line-height: 1.15; letter-spacing: -.01em; }
+dd b { margin: .1em 0 .25em; }
+dd a { width: fit-content; padding: .22em 0; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+dd a:first-child { margin-top: -.12em; }
+dd a:hover { text-decoration-thickness: 2px; }
+
+h2 { width: fit-content; margin-top: clamp(72px, 10vw, 144px); font-weight: 500; font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1; letter-spacing: -.03em; }
+.guide { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: 2rem; }
+.words p + p { margin-top: 1em; }
+.words { max-width: 38rem; }
+form { width: 100%; max-width: 24rem; }
+label { display: block; font-size: 1.25rem; }
+.ask { display: flex; gap: 1rem; align-items: end; margin-top: .25rem; }
+input { flex: 1; transition: box-shadow .15s; height: 3.5rem; padding: 0; border: 0; border-bottom: 2px solid var(--mist); border-radius: 0; background: none; color: var(--fog); font: 500 2.25rem/1 var(--prose); outline: 0; }
+input::placeholder { color: #59647f; opacity: 1; }
+input:focus { border-color: var(--bridge-lit); box-shadow: 0 2px var(--bridge-lit); outline: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ask button { height: 3rem; padding: 0 1.35rem; border-radius: 1.5rem; background: var(--fog); color: var(--ink); font-weight: 500; }
+.ask button:hover { background: #fff; }
+#verdict { margin-top: 1rem; min-height: 4.5em; color: var(--mist); }
+
+.tanks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: 2.5rem; list-style: none; }
+.tank { display: block; width: 100%; text-align: center; }
+.tank i { display: block; height: calc(34 * var(--cell)); }
+.tank b { display: block; margin-top: .5rem; font-weight: 500; font-size: 1.25rem; line-height: 1.3; }
+.tank small { display: block; font-size: 1rem; line-height: 1.4; }
+.tank:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.impostor b { color: var(--bridge-lit); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; margin-top: clamp(56px, 7vw, 96px); color: var(--mist); font-size: 1rem; }
+footer p { max-width: 36rem; }
+#pause { align-self: end; min-height: 44px; color: var(--fog); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+
+/* Without WebAssembly or WebGL the page is simply quieter. */
+body:not(.alive) :is(form, .tanks, #pause) { display: none; }
+
+@media (max-aspect-ratio: 1) {              /* portrait: the words go above the head, however short the screen */
+  header { --side: min(78vw, 62svh); padding-bottom: calc(.69 * var(--side)); }
+  .intro { width: min(30rem, 100%); }
+  h1 { font-size: clamp(4rem, 19vw, 8rem); }
+  #say { min-height: 3em; }
+}
+@media (max-width: 900px) {
+  .facts, .guide { grid-template-columns: 1fr; }
+  form { margin-top: 9rem; }                /* open water, so what you release can be seen */
+  #verdict { min-height: 6em; }
+  .tanks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  header { --side: min(118vw, 62svh); padding-top: 28px; }
+  .photo, .cutout { right: calc(50% - var(--side) / 2); }
+  .photo { -webkit-mask-image: linear-gradient(90deg, #0000 8%, #000 30% 84%, #0000 98%), linear-gradient(#0000, #000 30%); mask-image: linear-gradient(90deg, #0000 8%, #000 30% 84%, #0000 98%), linear-gradient(#0000, #000 30%); }
+  .intro p { margin-top: 1.1em; }
+  .tanks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <img class="photo" src="beneal-shamsu.jpg" width="800" height="800" alt="Beneal Shamsu in a black T-shirt, with the Golden Gate Bridge fading into fog behind" fetchpriority="high">
+  <div class="cutout" aria-hidden="true"></div>
+  <div class="intro">
+    <h1 class="reef">Beneal Shamsu</h1>
+    <p class="reef">Software engineer and independent researcher, interested in computer science and mathematics. Number theory most of all: the primes, and the Carmichael numbers that pass for them.</p>
+    <p class="reef" id="say"></p>
+  </div>
+</header>
+
+<main>
+  <dl class="facts">
+    <div class="reef">
+      <dt>Currently</dt>
+      <dd><b>Ford</b> Software Engineer</dd>
+    </div>
+    <div class="reef">
+      <dt>Education</dt>
+      <dd><b>Illinois Institute of Technology</b> B.S. Applied Mathematics<br>B.S. Computer Science</dd>
+    </div>
+    <div class="reef">
+      <dt>Elsewhere</dt>
+      <dd><a href="https://github.com/benLBrook" rel="me">GitHub</a><a href="https://www.linkedin.com/in/beneal-shamsu/" rel="me">LinkedIn</a></dd>
+    </div>
+  </dl>
+
+  <h2 class="reef">The menagerie</h2>
+  <div class="guide">
+    <div class="words reef">
+      <p>Every creature here is a number, and what it leaves when divided by 8 decides its body. When two meet, they multiply. The page then gives the product Fermat’s test. Composites fail it and break back into primes, spilling their digits into Conway’s Game of Life.</p>
+      <p>Carmichael numbers are the impostors. They are composite, yet they pass for every base they share no factor with, so they swim on dressed as primes until you tap one.</p>
+    </div>
+    <form class="reef" id="release">
+      <label for="number">Release a number</label>
+      <div class="ask">
+        <input id="number" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="1729">
+        <button>Release</button>
+      </div>
+      <p id="verdict" role="status">Any number up to twelve digits. Or tap an enclosure below.</p>
+    </form>
+  </div>
+
+  <ul class="tanks">
+    <li><button class="tank" data-release="2" aria-label="Release 2, the only even prime"><i></i><b>2</b> <small>the only even prime</small></button></li>
+    <li><button class="tank" data-release="17 41 73 89 97 113" aria-label="Release a prime that is 1 mod 8: 17, 41, 73, 89"><i></i><b>1 mod 8</b> <small>17, 41, 73, 89</small></button></li>
+    <li><button class="tank" data-release="3 11 19 43 59 67" aria-label="Release a prime that is 3 mod 8: 3, 11, 19, 43"><i></i><b>3 mod 8</b> <small>3, 11, 19, 43</small></button></li>
+    <li><button class="tank" data-release="5 13 29 37 53 61" aria-label="Release a prime that is 5 mod 8: 5, 13, 29, 37"><i></i><b>5 mod 8</b> <small>5, 13, 29, 37</small></button></li>
+    <li><button class="tank" data-release="7 23 31 47 71 79" aria-label="Release a prime that is 7 mod 8: 7, 23, 31, 47"><i></i><b>7 mod 8</b> <small>7, 23, 31, 47</small></button></li>
+    <li><button class="tank impostor" data-release="1105 1729 2465 6601 561" aria-label="Release a Carmichael number: 561, 1105, 1729"><i></i><b>Carmichael</b> <small>561, 1105, 1729</small></button></li>
+  </ul>
+
+  <footer>
+    <p class="reef">The bodies are Lenia, a continuous relative of Life. They run on your device in 5.8 KB of WebAssembly, and this page loads nothing from anywhere else.</p>
+    <button class="reef" id="pause">Pause the creatures</button>
+  </footer>
+</main>
+
+<canvas id="field" aria-hidden="true"></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<script src="creatures.js"></script>
+<script src="menagerie.js"></script>
+</body>
+</html>
